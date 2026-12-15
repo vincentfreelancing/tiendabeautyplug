@@ -33,6 +33,8 @@
       '<span class="bp-price-now">' + fmt(unitPrice(p)) + cop + '</span>' +
       '<span class="bp-sale-badge">' + esc(p.saleBadge || "Oferta") + "</span>";
   }
+  function giftOf(p) { return SALE.gift ? SALE.gift(p) : null; }
+  function giftHTML(p) { var g = giftOf(p); return g ? '<p class="bp-gift">🎁 + ' + esc(g) + "</p>" : ""; }
   function nProductos(n) { return n + (n === 1 ? " producto" : " productos"); }
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
   function fullName(p) { return p.name + (p.variant && !p.kit ? " – " + p.variant : ""); }
@@ -73,7 +75,7 @@
   function setQty(id, q) { q = Math.max(0, Math.min(99, q | 0)); if (q) cart[id] = q; else delete cart[id]; save(CART_KEY, cart); refresh(id); }
   function add(id) { setQty(id, (cart[id] || 0) + 1); toast("Agregado: " + fullName(byId[id])); bump(); }
 
-  function itemName(l) { return l.p.brand + " · " + fullName(l.p) + (l.p.size ? " (" + l.p.size + ")" : ""); }
+  function itemName(l) { return l.p.brand + " · " + fullName(l.p) + (l.p.size ? " (" + l.p.size + ")" : "") + (giftOf(l.p) ? " + " + giftOf(l.p) : ""); }
 
   function buildMessage() {
     var L = lines(), out = [], pay = payMethod();
@@ -137,7 +139,7 @@
       '<div class="bp-info"><p class="bp-brand">' + esc(p.brand) + '</p><h3 class="bp-name"><a href="' + productUrl(p) + '">' + esc(p.name) + "</a></h3>" +
       (p.variant ? '<p class="bp-variant">' + esc(p.variant) + (p.size && !p.kit ? " · " + esc(p.size) : "") + "</p>" : (p.size ? '<p class="bp-variant">' + esc(p.size) + "</p>" : "")) +
       '<p class="bp-desc">' + esc(p.desc) + "</p>" +
-      '<div class="bp-row"><span class="bp-price' + (isSale(p) ? " is-sale" : "") + '">' + priceHTML(p) + '</span><span class="bp-ctrl" data-ctrl="' + p.id + '">' + ctrl(p) + "</span></div>" + waProductBtn(p) + "</div></article>";
+      giftHTML(p) + '<div class="bp-row"><span class="bp-price' + (isSale(p) ? " is-sale" : "") + '">' + priceHTML(p) + '</span><span class="bp-ctrl" data-ctrl="' + p.id + '">' + ctrl(p) + "</span></div>" + waProductBtn(p) + "</div></article>";
   }
 
   function renderPills() {
@@ -211,7 +213,7 @@
     var box = $("#bp-cart-items"); if (!box) return;
     if (!L.length) { box.innerHTML = '<div class="bp-cart-empty"><div class="bp-cart-empty-ico">🛍️</div><p>Tu carrito está vacío.</p><small>Agrega tus favoritos y confirma tu pedido por WhatsApp.</small></div>'; }
     else box.innerHTML = L.map(function (l) {
-      return '<div class="bp-line"><img src="' + CFG.IMG_BASE + l.p.img + '" alt=""><div class="bp-line-info"><p class="bp-line-brand">' + esc(l.p.brand) + '</p><p class="bp-line-name">' + esc(fullName(l.p)) + '</p><p class="bp-line-unit' + (isSale(l.p) ? " is-sale" : "") + '">' + (isSale(l.p) ? '<span class="bp-price-was">' + fmt(wasOf(l.p)) + "</span> " : "") + fmt(unitPrice(l.p)) + ' c/u</p><div class="bp-step sm"><button data-dec="' + l.p.id + '" aria-label="Quitar uno">−</button><b>' + l.qty + '</b><button data-inc="' + l.p.id + '" aria-label="Agregar uno">+</button></div></div><div class="bp-line-right"><span class="bp-line-sub">' + fmt(l.sub) + '</span><button class="bp-line-del" data-del="' + l.p.id + '" aria-label="Eliminar">Eliminar</button></div></div>';
+      return '<div class="bp-line"><img src="' + CFG.IMG_BASE + l.p.img + '" alt=""><div class="bp-line-info"><p class="bp-line-brand">' + esc(l.p.brand) + '</p><p class="bp-line-name">' + esc(fullName(l.p)) + '</p><p class="bp-line-unit' + (isSale(l.p) ? " is-sale" : "") + '">' + (isSale(l.p) ? '<span class="bp-price-was">' + fmt(wasOf(l.p)) + "</span> " : "") + fmt(unitPrice(l.p)) + ' c/u</p>' + giftHTML(l.p) + '<div class="bp-step sm"><button data-dec="' + l.p.id + '" aria-label="Quitar uno">−</button><b>' + l.qty + '</b><button data-inc="' + l.p.id + '" aria-label="Agregar uno">+</button></div></div><div class="bp-line-right"><span class="bp-line-sub">' + fmt(l.sub) + '</span><button class="bp-line-del" data-del="' + l.p.id + '" aria-label="Eliminar">Eliminar</button></div></div>';
     }).join("");
     $("#bp-cart-foot").classList.toggle("is-hidden", !L.length);
     renderOrderUI();
@@ -249,13 +251,16 @@
         if (!badge && media) media.insertAdjacentHTML("beforeend", '<span class="bp-badge bp-badge-sale">' + esc(p.saleBadge || "Oferta") + "</span>");
         else if (badge) badge.textContent = p.saleBadge || "Oferta";
       } else if (badge) badge.remove();
+      var oldGift = card.querySelector(".bp-gift"); if (oldGift) oldGift.remove();
+      var rowEl = card.querySelector(".bp-row");
+      if (rowEl && giftOf(p)) rowEl.insertAdjacentHTML("beforebegin", giftHTML(p));
       var wa = card.querySelector(".bp-wa-product");
       if (wa) wa.href = productWaLink(p);
     });
     var pdp = document.querySelector(".pdp");
     if (!pdp) return;
-    var add = pdp.querySelector("[data-add]");
-    var p = add && byId[add.getAttribute("data-add")];
+    var ctrlEl = pdp.querySelector("[data-ctrl]");
+    var p = ctrlEl && byId[ctrlEl.getAttribute("data-ctrl")];
     if (!p) return;
     var priceEl = pdp.querySelector(".pdp-price");
     if (priceEl) {
@@ -268,6 +273,8 @@
       if (!badge && media) media.insertAdjacentHTML("afterbegin", '<span class="pdp-badge pdp-badge-sale">' + esc(p.saleBadge || "Oferta") + "</span>");
       else if (badge) badge.textContent = p.saleBadge || "Oferta";
     } else if (badge) badge.remove();
+    var oldG = pdp.querySelector(".bp-gift"); if (oldG) oldG.remove();
+    if (priceEl && giftOf(p)) priceEl.insertAdjacentHTML("afterend", giftHTML(p));
     var wa = pdp.querySelector("a.b-wa, a.bp-wa-product");
     if (wa) wa.href = productWaLink(p);
   }
@@ -353,9 +360,20 @@
       }
     }
   }
+  /* Re-evalúa las ofertas programadas (precio, tachado, regalo, carrito) cuando cambia una ventana de fechas con la página abierta. */
+  function saleSignature() { return PRODUCTS.map(function (p) { return (isSale(p) ? unitPrice(p) : "-") + (giftOf(p) || ""); }).join("|"); }
+  var lastSig = null;
+  function tickSales() {
+    var sig = saleSignature();
+    if (lastSig !== null && sig !== lastSig) { hydrateStaticPrices(); renderProducts(); fillCtrls(); renderCart(); }
+    lastSig = sig;
+  }
   function initBfBanner() {
     tickBfBanner();
     setInterval(tickBfBanner, 1000);
+    tickSales();
+    setInterval(tickSales, 15000);
+    document.addEventListener("visibilitychange", function () { if (!document.hidden) tickSales(); });
   }
 
   function injectShell() {

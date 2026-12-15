@@ -76,3 +76,8 @@
   .bp-bf-unit{min-width:42px;padding:3px 6px 4px}
   .bp-bf-unit b{font-size:16px}
 }
+
+/* Ofertas programadas: regalo incluido (Reset de piel) */
+.bp-gift{margin:8px 0 0;padding:6px 10px;border-radius:12px;background:#fff0f5;border:1px dashed #d4a85a;color:#9b3a63;font-size:12.5px;font-weight:700;line-height:1.3;display:inline-block}
+.bp-line .bp-gift{margin:4px 0;padding:3px 8px;font-size:11px}
+.pdp-info .bp-gift{margin:10px 0 4px;font-size:14px;padding:8px 12px}

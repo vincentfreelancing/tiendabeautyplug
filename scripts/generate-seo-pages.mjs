@@ -52,8 +52,10 @@ function pdpPriceHTML(p) {
     `<span class="bp-price-now">${fmt(unitPrice(p))}${cop}</span>` +
     `<span class="bp-sale-badge">${esc(p.saleBadge || "Oferta")}</span>`;
 }
+function giftOf(p) { return SALE.gift(p, BUILD_NOW); }
+function giftHTML(p) { const g = giftOf(p); return g ? `<p class="bp-gift">🎁 + ${esc(g)}</p>` : ""; }
 function productUrl(p) { return `/producto/${p.id}/`; }
-function productLabel(p) { return `${p.brand} · ${fullName(p)}${p.size ? " (" + p.size + ")" : ""}`; }
+function productLabel(p) { return `${p.brand} · ${fullName(p)}${p.size ? " (" + p.size + ")" : ""}${giftOf(p) ? " + " + giftOf(p) : ""}`; }
 function productWaHref(p) {
   const text = `¡Hola ${CFG.STORE_NAME}! 💖\nQuiero pedir este producto:\n\nProducto: ${productLabel(p)}\nPrecio: ${fmt(unitPrice(p))} COP\nPágina: ${abs(productUrl(p))}\n\n¿Me confirman disponibilidad, pago y envío? ¡Gracias! ✨`;
   return `https://wa.me/${CFG.WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
@@ -207,7 +209,7 @@ function cardHtml(p, i) {
     `</div><div class="bp-info"><p class="bp-brand">${esc(p.brand)}</p><h3 class="bp-name"><a href="${href}">${esc(p.name)}</a></h3>` +
     variant +
     `<p class="bp-desc">${esc(p.desc)}</p>` +
-    `<div class="bp-row"><span class="bp-price${isSale(p) ? " is-sale" : ""}">${priceHTML(p)}</span><span class="bp-ctrl" data-ctrl="${esc(p.id)}"><button class="bp-add" data-add="${esc(p.id)}" aria-label="Agregar ${escAttr(name)}"><span>Agregar</span></button></span></div>${waProductBtn(p)}</div></article>`;
+    giftHTML(p) + `<div class="bp-row"><span class="bp-price${isSale(p) ? " is-sale" : ""}">${priceHTML(p)}</span><span class="bp-ctrl" data-ctrl="${esc(p.id)}"><button class="bp-add" data-add="${esc(p.id)}" aria-label="Agregar ${escAttr(name)}"><span>Agregar</span></button></span></div>${waProductBtn(p)}</div></article>`;
 }
 
 const CAT_INTRO = {
@@ -252,6 +254,7 @@ function productJsonLd(p) {
       url: abs(productUrl(p)),
       priceCurrency: "COP",
       price: String(unitPrice(p)),
+      ...(isSale(p) && p.saleEnd ? { priceValidUntil: p.saleEnd.slice(0, 10) } : {}),
       availability: "https://schema.org/InStock",
       itemCondition: "https://schema.org/NewCondition",
       seller: { "@type": "Organization", name: CFG.STORE_NAME, url: ORIGIN + "/" },
@@ -303,7 +306,7 @@ ${chromeNav()}
       <h1>${esc(p.name)}</h1>
       ${variantLine ? `<p class="pdp-variant">${variantLine}</p>` : ""}
       <p class="pdp-desc">${esc(p.desc)}</p>
-      <span class="pdp-price${isSale(p) ? " is-sale" : ""}">${pdpPriceHTML(p)}</span>
+      <span class="pdp-price${isSale(p) ? " is-sale" : ""}">${pdpPriceHTML(p)}</span>${giftHTML(p) ? "\n      " + giftHTML(p) : ""}
       <div class="pdp-actions">
         <span class="bp-ctrl" data-ctrl="${esc(p.id)}"><button class="bp-add" data-add="${esc(p.id)}" aria-label="Agregar ${escAttr(name)}"><span>Agregar</span></button></span>
         <span class="pdp-add-label">Agregar al carrito</span>
