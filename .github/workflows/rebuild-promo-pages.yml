@@ -1,0 +1,48 @@
+name: Rebuild promo pages (Bogotá)
+
+# Las ofertas programadas cambian solas en el navegador (shared/products.js, hora de Bogotá).
+# Este workflow regenera las páginas estáticas (HTML + JSON-LD) para que Google y los
+# visitantes sin JavaScript vean el precio vigente.
+# 05:05 UTC = 00:05 America/Bogota (Colombia no usa horario de verano).
+on:
+  schedule:
+    - cron: "5 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: rebuild-promo-pages
+  cancel-in-progress: false
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Regenerar páginas estáticas
+        run: node scripts/generate-seo-pages.mjs
+      - name: Commit si cambió algún precio/oferta
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # Solo el sitemap (lastmod) no cuenta como cambio.
+          if git diff --quiet -- . ':!sitemap.xml'; then
+            git checkout -- sitemap.xml
+            echo "Sin cambios de precios; nada que publicar."
+            exit 0
+          fi
+          git config user.name "beauty-plug-bot"
+          git config user.email "beauty-plug-bot@users.noreply.github.com"
+          git add -A
+          git commit -m "Actualiza páginas estáticas según ofertas vigentes ($(TZ=America/Bogota date +%F))"
+          git push origin HEAD:main
+          # Los push hechos con GITHUB_TOKEN no siempre disparan el build de Pages: lo pedimos explícitamente.
+          gh api -X POST "repos/${{ github.repository }}/pages/builds" || echo "No se pudo pedir el build de Pages (se publicará con el push)."
