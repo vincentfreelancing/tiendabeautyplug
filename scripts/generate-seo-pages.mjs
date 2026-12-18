@@ -128,6 +128,7 @@ ${FONTS}
 <link rel="stylesheet" href="/shared/base.css">
 <link rel="stylesheet" href="/shared/theme.css">
 <link rel="stylesheet" href="/shared/product-page.css">
+<link rel="stylesheet" href="/shared/footer-info.css">
 <link rel="stylesheet" href="/shared/black-friday.css">
 ${jsonld}
 </head>`;
@@ -176,11 +177,14 @@ function chromeNav() {
 </div></header>`;
 }
 
+/* Sección informativa sobre el footer (asesoría, tiempos, tarifas, pagos). Editar en shared/footer-info.html */
+const FOOTER_INFO = fs.readFileSync(path.join(ROOT, "shared/footer-info.html"), "utf8").trim();
+
 function chromeFooter() {
   const catLinks = CATS.filter((c) => c.id !== "todos")
     .map((c) => `<a href="${catUrl(c.id)}">${esc(c.label)}</a>`)
     .join('<span class="sep" aria-hidden="true"> · </span>');
-  return `<footer>
+  return `${FOOTER_INFO}\n<footer>
   <img class="flogo" src="/images/brand/bp-logo-full-light.webp" alt="The Beauty Plug Collective" width="640" height="575">
   <p class="script">Más que belleza, es confianza</p>
   <div class="links" data-social></div>

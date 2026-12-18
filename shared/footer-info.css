@@ -1,0 +1,38 @@
+
+/* Sección informativa sobre el footer: asesoría, tiempos, tarifas y pagos. Pink + gold. */
+.bp-perks{padding:18px 0 30px}
+.bp-perks .wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+.bp-perks-kicker{margin:0 0 16px;text-align:center;font-family:var(--font-head);font-weight:800;font-size:clamp(22px,3vw,30px);letter-spacing:-.03em;color:var(--ink)}
+.bp-perks-kicker em{font-family:var(--font-serif);font-style:italic;font-weight:600;letter-spacing:-.01em;color:var(--rose)}
+.bp-perks-grid{list-style:none;margin:0;padding:22px 10px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 14px;background:var(--surface);border:1.5px solid var(--gold2);border-radius:28px;box-shadow:0 16px 34px -26px rgba(46,42,43,.45)}
+.bp-perks-item{display:flex;flex-direction:column;align-items:center;text-align:center;padding:0 6px;min-width:0}
+.bp-perks-ico{width:58px;height:58px;border-radius:50%;display:grid;place-items:center;margin:0 0 12px;color:var(--rose);background:linear-gradient(160deg,#fff6f9 0%,#fbe3ec 100%);border:1.5px solid var(--gold2);box-shadow:0 0 0 4px rgba(247,214,224,.55)}
+.bp-perks-item h3{margin:0 0 8px;font-family:var(--font-head);font-weight:800;font-size:15px;line-height:1.2;letter-spacing:.04em;text-transform:uppercase;color:var(--gold3)}
+.bp-perks-item p{margin:0;font-size:14px;line-height:1.5;color:var(--ink2)}
+.bp-perks-item .bp-perks-small{margin-top:6px;font-size:12.5px;line-height:1.45;color:var(--muted)}
+.bp-perks-list{list-style:none;margin:4px 0 0;padding:0;font-size:14px;line-height:1.5;color:var(--ink);font-weight:700}
+.bp-perks-link{display:inline-block;margin-top:8px;font-size:13.5px;font-weight:700;color:var(--gold3);text-decoration:none;border-bottom:1px solid rgba(126,90,44,.4)}
+.bp-perks-link:hover{color:var(--rose);border-bottom-color:var(--rose)}
+.bp-perks-link::after{content:" →"}
+@media(min-width:900px){
+  .bp-perks{padding:26px 0 36px}
+  .bp-perks-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:0;padding:34px 8px}
+  .bp-perks-item{padding:0 26px}
+  .bp-perks-item + .bp-perks-item{border-left:1px solid var(--line)}
+  .bp-perks-item h3{font-size:16px}
+  .bp-perks-item p,.bp-perks-list{font-size:15px}
+}
+/* Tarifas de envío: ciudad a la izquierda, precio a la derecha */
+.bp-perks-rates{width:100%;max-width:210px;margin-top:2px}
+.bp-perks-rates li{display:flex;justify-content:space-between;align-items:baseline;gap:10px;padding:4px 0;border-bottom:1px dashed var(--gold2);font-weight:500;color:var(--ink2);text-align:left;white-space:nowrap}
+.bp-perks-rates li:last-child{border-bottom:0}
+.bp-perks-rates b{font-weight:800;color:var(--ink)}
+/* Móvil: que "Resto del país $25.000" quepa y los tres precios queden alineados */
+@media(max-width:899px){
+  .bp-perks-rates{font-size:13px}
+  .bp-perks-rates li{gap:6px}
+}
+@media(max-width:374px){
+  .bp-perks-rates{font-size:11.5px}
+  .bp-perks-rates li{gap:4px}
+}

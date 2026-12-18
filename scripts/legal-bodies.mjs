@@ -78,7 +78,7 @@ export const LEGAL_PAGES = [
 <p>Los precios están en pesos colombianos (COP). El pago se coordina por WhatsApp, mediante transferencia a Bancolombia, Nequi o Bre-B (llave), o contra entrega en efectivo solo en Bogotá. No publicamos números de cuenta ni llaves en la página. Podremos pedir el comprobante de pago antes de despachar, excepto en contra entrega.</p>
 
 <h2>5. Envíos y devoluciones</h2>
-<p>Los envíos se hacen por Servientrega a toda Colombia, desde Bogotá, y tardan unos dos (2) días hábiles en llegar. El costo del envío y las condiciones de cambios o devoluciones se acuerdan caso por caso por WhatsApp. Los detalles están en <a href="/legal/envios-y-devoluciones/">Envíos y devoluciones</a>.</p>
+<p>Los envíos se hacen por Servientrega a toda Colombia, desde Bogotá, y tardan unos dos (2) días hábiles en llegar. Las tarifas de envío son: Bogotá $17.000, Medellín $23.000 y resto del país $25.000. Las condiciones de cambios o devoluciones se acuerdan caso por caso por WhatsApp. Los detalles están en <a href="/legal/envios-y-devoluciones/">Envíos y devoluciones</a>.</p>
 
 <h2>6. Responsabilidad</h2>
 <p>Hacemos esfuerzos razonables para que la información del sitio sea exacta. En la medida permitida por la Ley 1480 de 2011, nuestra responsabilidad se limita al valor del producto adquirido, sin perjuicio de los derechos irrenunciables del consumidor.</p>
@@ -103,7 +103,7 @@ export const LEGAL_PAGES = [
 <ul>
   <li>Despachamos desde Bogotá, Colombia, a todo el país a través de Servientrega.</li>
   <li>El envío tarda unos dos (2) días hábiles en llegar a cualquier destino en Colombia, una vez confirmado el pago (o confirmado el pedido, en contra entrega). Este plazo es una estimación y puede variar levemente por la transportadora.</li>
-  <li>El costo del envío y cualquier condición particular se acuerdan caso por caso por WhatsApp, al confirmar tu pedido. Escríbenos al <a href="https://wa.me/573115461244">311 546 1244</a>.</li>
+  <li>Tarifas de envío: Bogotá $17.000, Medellín $23.000 y resto del país $25.000. Cualquier condición particular se acuerda por WhatsApp, al confirmar tu pedido. Escríbenos al <a href="https://wa.me/573115461244">311 546 1244</a>.</li>
   <li>La contra entrega en efectivo está disponible solo en Bogotá.</li>
 </ul>
 <p>Al recibir el paquete, revísalo. Si llega dañado, incompleto o no corresponde a tu pedido, avísanos el mismo día por WhatsApp al <a href="https://wa.me/573115461244">311 546 1244</a>, con fotos del empaque y del producto. Toda novedad de entrega se tramita por ese canal.</p>
