@@ -451,7 +451,7 @@
         '<div class="qv-reassurance">' +
           '<div><strong>Envíos por Servientrega:</strong> Bogotá $17.000 · Medellín $23.000 · Resto del país $25.000.</div>' +
           '<div><strong>Autenticidad garantizada:</strong> Producto 100% original en inventario real en Bogotá.</div>' +
-          '<div><strong>Medios de pago:</strong> Transferencia bancaria, Nequi o Daviplata al confirmar por WhatsApp.</div>' +
+          '<div><strong>Medios de pago:</strong> Transferencia a Bancolombia, Nequi o Bre-B, o contraentrega solo en Bogotá, al confirmar por WhatsApp.</div>' +
         '</div>' +
       '</div>';
 
