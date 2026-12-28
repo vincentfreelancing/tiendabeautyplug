@@ -26,6 +26,8 @@
     "morphe-jeffree-mist"
   ];
 
+  var CART_SYNC = window.BPCartSync || null;
+
   const state = {
     filter: "todos",
     search: "",
@@ -41,6 +43,9 @@
   }
 
   function loadCart() {
+    if (CART_SYNC) {
+      return CART_SYNC.readArray().filter((i) => i && getProductById(i.id) && i.qty > 0);
+    }
     try {
       const raw = localStorage.getItem("bp_v4_cart");
       if (!raw) return [];
@@ -52,6 +57,10 @@
   }
 
   function saveCart() {
+    if (CART_SYNC) {
+      CART_SYNC.writeArray(state.cart);
+      return;
+    }
     try {
       localStorage.setItem("bp_v4_cart", JSON.stringify(state.cart));
     } catch {}
@@ -393,13 +402,14 @@
           '</button>' +
           '<div class="product-info">' +
             '<p class="product-brand">' + escapeHtml(p.brand) + '</p>' +
-            '<button type="button" class="product-name-btn" data-quickview-id="' + escapeHtml(p.id) + '">' + escapeHtml(p.name) + '</button>' +
+            '<a class="product-name-btn" href="/producto/' + encodeURIComponent(p.id) + '/">' + escapeHtml(p.name) + '</a>' +
             '<p class="product-meta">' + escapeHtml(metaText) + '</p>' +
             '<div class="product-price-line">' +
               '<span class="product-price tabular">' + formatCOP(price) + '</span>' +
               (was ? '<span class="product-was tabular">' + formatCOP(was) + '</span>' : "") +
             '</div>' +
             '<button type="button" class="product-add-btn" data-add-id="' + escapeHtml(p.id) + '">Agregar</button>' +
+            '<a class="product-page-link" href="/producto/' + encodeURIComponent(p.id) + '/">Ver producto <span aria-hidden="true">→</span></a>' +
           '</div>' +
         '</article>'
       );
@@ -437,6 +447,7 @@
         (promo ? '<div class="qv-promo-box">' + escapeHtml(promo) + '</div>' : "") +
         '<p class="qv-desc">' + escapeHtml(p.desc) + '</p>' +
         '<button type="button" class="btn-primary qv-add-btn" data-add-id="' + escapeHtml(p.id) + '" data-open-cart="true"><span>Agregar a la bolsa</span></button>' +
+        '<a class="qv-page-link" href="/producto/' + encodeURIComponent(p.id) + '/">Ver página completa del producto <span aria-hidden="true">→</span></a>' +
         '<div class="qv-reassurance">' +
           '<div><strong>Envíos por Servientrega:</strong> Bogotá $17.000 · Medellín $23.000 · Resto del país $25.000.</div>' +
           '<div><strong>Autenticidad garantizada:</strong> Producto 100% original en inventario real en Bogotá.</div>' +
@@ -745,6 +756,20 @@
 
     document.addEventListener("keydown", (e) => {
       if (e.key === "Escape") closeAllDrawers();
+    });
+  }
+
+  if (CART_SYNC) {
+    const adopt = (m) => {
+      state.cart = Object.keys(m || {}).filter((id) => getProductById(id) && m[id] > 0).map((id) => ({ id, qty: m[id] }));
+      renderCart();
+    };
+    CART_SYNC.subscribe(adopt);
+    window.addEventListener("pageshow", (e) => {
+      if (e.persisted) adopt(CART_SYNC.readMap());
+    });
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") adopt(CART_SYNC.readMap());
     });
   }
 

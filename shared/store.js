@@ -42,8 +42,11 @@
   function load(k, d) { try { return JSON.parse(localStorage.getItem(k)) || d; } catch (e) { return d; } }
   function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
 
-  var cart = load(CART_KEY, {});
+  var SYNC = window.BPCartSync;
+  var cart = SYNC ? SYNC.readMap() : load(CART_KEY, {});
+  function saveCart() { if (SYNC) SYNC.writeMap(cart); else save(CART_KEY, cart); }
   Object.keys(cart).forEach(function (id) { if (!byId[id] || !(cart[id] > 0)) delete cart[id]; });
+  saveCart();
   var customer = load(CUST_KEY, { nombre: "", ciudad: "", direccion: "", notas: "" });
   var payId = load(PAY_KEY, "");
   if (payId && !payById[payId]) payId = "";
@@ -72,7 +75,7 @@
     return issues;
   }
 
-  function setQty(id, q) { q = Math.max(0, Math.min(99, q | 0)); if (q) cart[id] = q; else delete cart[id]; save(CART_KEY, cart); refresh(id); }
+  function setQty(id, q) { q = Math.max(0, Math.min(99, q | 0)); if (q) cart[id] = q; else delete cart[id]; saveCart(); refresh(id); }
   function add(id) { setQty(id, (cart[id] || 0) + 1); toast("Agregado: " + fullName(byId[id])); bump(); }
 
   function itemName(l) { return l.p.brand + " · " + fullName(l.p) + (l.p.size ? " (" + l.p.size + ")" : "") + (giftOf(l.p) ? " + " + giftOf(l.p) : ""); }
@@ -445,7 +448,7 @@
       if (t.hasAttribute("data-open-cart")) { e.preventDefault(); return openCart(); }
       if (t.hasAttribute("data-close-lb")) { if (e.target === t || t.classList.contains("bp-x")) $("#bp-lightbox").classList.remove("is-on"); return; }
       if (t.hasAttribute("data-close-cart")) return closeCart();
-      if (t.hasAttribute("data-clear")) { if (confirm("¿Vaciar el carrito?")) { cart = {}; save(CART_KEY, cart); renderProducts(); fillCtrls(); renderCart(); } return; }
+      if (t.hasAttribute("data-clear")) { if (confirm("¿Vaciar el carrito?")) { cart = {}; saveCart(); renderProducts(); fillCtrls(); renderCart(); } return; }
       if (t.dataset.flyer) { var lb = $("#bp-lightbox"); $("img", lb).src = CFG.IMG_BASE + "flyers/" + t.dataset.flyer; lb.classList.add("is-on"); return; }
       if (t.dataset.pay) { e.preventDefault(); setPay(t.dataset.pay); return; }
       if (t.hasAttribute("data-wa-hello")) { e.preventDefault(); window.open(waLink("¡Hola " + CFG.STORE_NAME + "! 💖 Quiero información sobre sus productos."), "_blank"); return; }
@@ -476,11 +479,21 @@
     });
   }
 
+  if (SYNC) {
+    var adopt = function (m) {
+      var next = {};
+      Object.keys(m || {}).forEach(function (id) { if (byId[id] && m[id] > 0) next[id] = m[id]; });
+      cart = next; renderProducts(); fillCtrls(); renderCart();
+    };
+    SYNC.subscribe(adopt);
+    window.addEventListener("pageshow", function (e) { if (e.persisted) adopt(SYNC.readMap()); });
+  }
+
   window.BP = {
     init: function (o) { for (var k in o) opts[k] = o[k]; injectShell(); hydrateStaticPrices(); renderPills(); renderProducts(); fillCtrls(); renderCart(); bind(); initBfBanner(); },
     fmt: fmt, productUrl: productUrl, productWaLink: productWaLink, buildMessage: buildMessage, waLink: waLink, total: total, count: count, lines: lines,
     payMethods: PAY_METHODS, isBogota: isBogota, orderIssues: orderIssues,
-    _setCart: function (c) { cart = c; save(CART_KEY, cart); renderProducts(); fillCtrls(); renderCart(); },
+    _setCart: function (c) { cart = c; saveCart(); renderProducts(); fillCtrls(); renderCart(); },
     _setPay: setPay, openCart: openCart
   };
 })();
